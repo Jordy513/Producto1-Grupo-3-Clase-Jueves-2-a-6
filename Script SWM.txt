@@ -1,0 +1,494 @@
+! ====================================================
+! SCRIPT DE CONFIGURACIÓN SWM-DoPanch - DoPanchTech
+! ===================================================
+
+enable
+configure terminal
+
+! ============================================
+! CONFIGURACION BASICA
+! ============================================
+hostname SWM-DoPanch
+no ip domain-lookup
+service password-encryption
+ip domain-name dopanch.tech
+
+! ============================================
+! CONTRASEÑAS Y USUARIOS
+! ============================================
+enable secret cisco
+username onel_peleg privilege 15 secret cisco
+username jordy_sm privilege 15 secret cisco
+username gabriel_dev privilege 7 secret cisco
+username silfredo_dev privilege 7 secret cisco
+username yunior_dev privilege 7 secret cisco
+
+! ============================================
+! CONFIGURACION SSH
+! ============================================
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+
+! ============================================
+! HABILITAR ROUTING IPv6
+! ============================================
+ipv6 unicast-routing
+
+! ============================================
+! CONFIGURACION VTP
+! ============================================
+vtp mode server
+vtp domain DoPanchTech_SWM
+vtp password cisco
+
+! ============================================
+! CREACION DE VLANs
+! ============================================
+vlan 50
+ name Finanzas
+vlan 60
+ name Academicos
+vlan 70
+ name Datacenter
+vlan 98
+ name Blackhull
+vlan 201
+ name Admin_Remota_Switches
+vlan 999
+ name VLAN_Nativa
+exit
+
+! ============================================
+! CONFIGURACION INTERFACES TRUNK
+! ============================================
+
+interface range Ethernet0/0, Ethernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,201,999
+ switchport nonegotiate
+ duplex full
+ no shutdown
+ exit
+
+! ============================================
+! ENLACE P2P CON R1-DoPanch
+! ============================================
+interface Ethernet0/1
+ no switchport
+ duplex full
+ ip address 172.20.34.242 255.255.255.252
+ ipv6 address FE80::2 link-local
+ ipv6 address 2001:25:20:9::2/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! INTERFACES NO UTILIZADAS - BLACKHULL
+! ============================================
+interface range Ethernet0/3, Ethernet1/0-3, Ethernet2/0-3, Ethernet3/0-3
+ switchport mode access
+ switchport access vlan 98
+ switchport nonegotiate
+ duplex full
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION SVIs (VLAN INTERFACES)
+! ============================================
+
+interface Vlan50
+ ip address 172.20.33.1 255.255.255.128
+ ipv6 address 2001:25:20:2::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+interface Vlan60
+ ip address 172.20.33.129 255.255.255.128
+ ipv6 address 2001:25:20:3::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+interface Vlan70
+ ip address 172.20.34.129 255.255.255.192
+ ipv6 address 2001:25:20:5::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+interface Vlan201
+ ip address 172.20.34.233 255.255.255.248
+ ipv6 address 2001:25:20:8::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! RUTAS ESTATICAS IPv4
+! ============================================
+
+ip route 0.0.0.0 0.0.0.0 Ethernet0/1
+
+ip route 172.20.0.0 255.255.224.0 Ethernet0/1
+ip route 172.20.32.0 255.255.255.0 Ethernet0/1
+ip route 172.20.34.0 255.255.255.128 Ethernet0/1
+ip route 172.20.34.192 255.255.255.224 Ethernet0/1
+ip route 172.20.34.224 255.255.255.248 Ethernet0/1
+
+! ============================================
+! RUTAS ESTATICAS IPv6
+! ============================================
+
+ipv6 route ::/0 Ethernet0/1 FE80::1
+
+ipv6 route 2001:25:20::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:1::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:4::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:6::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:7::/64 Ethernet0/1 FE80::1
+
+! ============================================
+! CONFIGURACION DE LINEAS
+! ============================================
+line console 0
+ password cisco
+ logging synchronous
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ logging synchronous
+ login local
+ transport input ssh
+ exit
+
+! ============================================
+! BANNER
+! ============================================
+banner motd #
+************************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                    *
+*        SWITCH MULTICAPA PRINCIPAL - DoPanchTech          *
+*        Acceso restringido solo a personal autorizado     *
+************************************************************
+#
+
+! ============================================
+! GUARDAR CONFIGURACION
+! ============================================
+end
+copy running-config startup-config
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+====================================================
+           SHOW RUNNING-CONFIG DEL EQUIPO
+====================================================
+
+
+!
+! Last configuration change at 21:23:48 UTC Sun Oct 19 2025
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname SWM-DoPanch
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$aA4C$MpF8vcA5SOqNhtYAjEOtz1
+!
+username onel_peleg privilege 15 secret 5 $1$yf0q$p.LygfstWSln5/qKSDILd/
+username jordy_sm privilege 15 secret 5 $1$l8sO$aWO8DiDlpI76eSuh.symj1
+username gabriel_dev privilege 7 secret 5 $1$PQOB$dpWn338bxSAnX7Tob5KPl.
+username silfredo_dev privilege 7 secret 5 $1$OWoZ$7Q2juUhN8TwsU5b5sV0..1
+username yunior_dev privilege 7 secret 5 $1$UjqS$EAPZm5ouKuOGqFb/KDFwc1
+no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name dopanch.tech
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ no shutdown
+ switchport trunk allowed vlan 50,60,70,201,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet0/1
+ no shutdown
+ no switchport
+ ip address 172.20.34.242 255.255.255.252
+ duplex full
+ ipv6 address FE80::2 link-local
+ ipv6 address 2001:25:20:9::2/64
+ ipv6 enable
+!
+interface Ethernet0/2
+ no shutdown
+ switchport trunk allowed vlan 50,60,70,201,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet0/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet1/0
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet1/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet1/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet1/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet2/0
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet2/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet2/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet2/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet3/0
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet3/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet3/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Ethernet3/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport nonegotiate
+ duplex full
+!
+interface Vlan50
+ no shutdown
+ ip address 172.20.33.1 255.255.255.128
+ ipv6 address 2001:25:20:2::1/64
+ ipv6 enable
+!
+interface Vlan60
+ no shutdown
+ ip address 172.20.33.129 255.255.255.128
+ ipv6 address 2001:25:20:3::1/64
+ ipv6 enable
+!
+interface Vlan70
+ no shutdown
+ ip address 172.20.34.129 255.255.255.192
+ ipv6 address 2001:25:20:5::1/64
+ ipv6 enable
+!
+interface Vlan201
+ no shutdown
+ ip address 172.20.34.233 255.255.255.248
+ ipv6 address 2001:25:20:8::1/64
+ ipv6 enable
+!
+ip forward-protocol nd
+!
+ip http server
+ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 Ethernet0/1
+ip route 172.20.0.0 255.255.224.0 Ethernet0/1
+ip route 172.20.32.0 255.255.255.0 Ethernet0/1
+ip route 172.20.34.0 255.255.255.128 Ethernet0/1
+ip route 172.20.34.192 255.255.255.224 Ethernet0/1
+ip route 172.20.34.224 255.255.255.248 Ethernet0/1
+ip ssh time-out 60
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+!
+ipv6 route 2001:25:20::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:1::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:4::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:6::/64 Ethernet0/1 FE80::1
+ipv6 route 2001:25:20:7::/64 Ethernet0/1 FE80::1
+ipv6 route ::/0 Ethernet0/1 FE80::1
+!
+!
+!
+control-plane
+!
+banner motd 
+************************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                    *
+*        SWITCH MULTICAPA PRINCIPAL - DoPanchTech          *
+*        Acceso restringido solo a personal autorizado     *
+************************************************************
+
+!
+line con 0
+ password 7 13061E010803
+ logging synchronous
+ login
+line aux 0
+line vty 0 4
+ password 7 030752180500
+ logging synchronous
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+================================================
+           SHOW VTP STATUS DEL EQUIPO
+================================================
+
+SWM-DoPanch#show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : DoPanchTech_SWM
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : aabb.cc80.0500
+Configuration last modified by 0.0.0.0 at 10-19-25 21:21:35
+Local updater ID is 172.20.33.1 on interface Vl50 (lowest numbered VLAN interface found)
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Server
+Maximum VLANs supported locally   : 1005
+Number of existing VLANs          : 11
+Configuration Revision            : 6
+MD5 digest                        : 0x3E 0x2A 0x7D 0xFB 0x58 0xAB 0x70 0xF0 
+
+
+
+================================================
+           SHOW VLAN BRIEF DEL EQUIPO
+================================================
+
+SWM-DoPanch#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+50   Finanzas                         active    
+60   Academicos                       active    
+70   Datacenter                       active    
+98   Blackhull                        active    Et0/3, Et1/0, Et1/1, Et1/2
+                                                Et1/3, Et2/0, Et2/1, Et2/2
+                                                Et2/3, Et3/0, Et3/1, Et3/2
+                                                Et3/3
+201  Admin_Remota_Switches            active    
+999  VLAN_Nativa                      active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 

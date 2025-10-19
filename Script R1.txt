@@ -1,0 +1,371 @@
+! ===================================================
+! SCRIPT DE CONFIGURACIÓN R1-DoPanch - DoPanchTech
+! ==================================================
+
+enable
+configure terminal
+
+! ============================================
+! CONFIGURACION BASICA
+! ============================================
+hostname R1-DoPanch
+no ip domain-lookup
+service password-encryption
+ip domain-name dopanch.tech
+
+! ============================================
+! CONTRASEÑAS Y USUARIOS
+! ============================================
+enable secret cisco
+username onel_peleg privilege 15 secret cisco
+username jordy_sm privilege 15 secret cisco
+username gabriel_dev privilege 7 secret cisco
+username silfredo_dev privilege 7 secret cisco
+username yunior_dev privilege 7 secret cisco
+
+! ============================================
+! CONFIGURACION SSH
+! ============================================
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+
+! ============================================
+! HABILITAR ROUTING IPv6
+! ============================================
+ipv6 unicast-routing
+
+! ============================================
+! CONFIGURACION INTERFACE FISICA E0/0
+! ============================================
+interface Ethernet0/0
+ no ip address
+ duplex full
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! SUBINTERFACES - ROUTER ON A STICK
+! ============================================
+
+! Subinterface VLAN 10 - Docentes
+interface Ethernet0/0.10
+ encapsulation dot1Q 10
+ ip address 172.20.34.1 255.255.255.128
+ ipv6 address 2001:25:20:4::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! Subinterface VLAN 20 - Estudiantes
+interface Ethernet0/0.20
+ encapsulation dot1Q 20
+ ip address 172.20.0.1 255.255.224.0
+ ipv6 address 2001:25:20::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! Subinterface VLAN 30 - Gestión
+interface Ethernet0/0.30
+ encapsulation dot1Q 30
+ ip address 172.20.32.1 255.255.255.0
+ ipv6 address 2001:25:20:1::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! Subinterface VLAN 40 - Voz
+interface Ethernet0/0.40
+ encapsulation dot1Q 40
+ ip address 172.20.34.193 255.255.255.224
+ ipv6 address 2001:25:20:6::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! Subinterface VLAN 200 - Admin Remota Routers
+interface Ethernet0/0.200
+ encapsulation dot1Q 200
+ ip address 172.20.34.225 255.255.255.248
+ ipv6 address 2001:25:20:7::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! Subinterface VLAN 999 - VLAN Nativa
+interface Ethernet0/0.999
+ encapsulation dot1Q 999 native
+ no shutdown
+ exit
+
+! ============================================
+! ENLACE P2P CON OTRO ROUTER/SWITCH
+! ============================================
+interface Ethernet0/1
+ duplex full
+ ip address 172.20.34.241 255.255.255.252
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:25:20:9::1/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! INTERFACES NO UTILIZADAS
+! ============================================
+interface range Ethernet0/2-3
+ shutdown
+ exit
+
+! ============================================
+! RUTAS ESTATICAS IPv4
+! ============================================
+
+! Ruta por defecto
+ip route 0.0.0.0 0.0.0.0 Ethernet0/1
+
+! Rutas hacia VLANs remotas (vía Ethernet0/1)
+ip route 172.20.33.0 255.255.255.128 Ethernet0/1
+ip route 172.20.33.128 255.255.255.128 Ethernet0/1
+ip route 172.20.34.128 255.255.255.192 Ethernet0/1
+ip route 172.20.34.232 255.255.255.248 Ethernet0/1
+
+! ============================================
+! RUTAS ESTATICAS IPv6
+! ============================================
+
+! Ruta por defecto
+ipv6 route ::/0 Ethernet0/1 FE80::2
+
+! Rutas hacia VLANs remotas (vía Ethernet0/1)
+ipv6 route 2001:25:20:2::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:3::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:5::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:8::/64 Ethernet0/1 FE80::2
+
+! ============================================
+! CONFIGURACION DE LINEAS
+! ============================================
+line console 0
+ password cisco
+ logging synchronous
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ logging synchronous
+ login local
+ transport input ssh
+ exit
+
+! ============================================
+! BANNER
+! ============================================
+banner motd #
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        ROUTER PRINCIPAL - DoPanchTech                *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+#
+
+! ============================================
+! GUARDAR CONFIGURACIÓN
+! ============================================
+end
+copy running-config startup-config
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+====================================================
+           SHOW RUNNING-CONFIG DEL EQUIPO
+====================================================
+
+
+
+!
+! Last configuration change at 21:16:28 UTC Sun Oct 19 2025
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname R1-DoPanch
+!
+boot-start-marker
+boot-end-marker
+!
+aqm-register-fnf
+!
+enable secret 5 $1$VqEw$vrWl0lpgNCm9Iu.O6kvoT/
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+!
+!
+!
+!
+!
+
+
+!
+!
+!
+!
+no ip domain lookup
+ip domain name dopanch.tech
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+username onel_peleg privilege 15 secret 5 $1$u.fI$dQ6um.AonPPI4W9Rhzepu.
+username jordy_sm privilege 15 secret 5 $1$/U/0$hfaaJEyIr7vxlcoMOGcGS1
+username gabriel_dev privilege 7 secret 5 $1$XLAy$B4UUW7w2fPWLAbww8DSmP/
+username silfredo_dev privilege 7 secret 5 $1$iLbi$opXSHijZKMKJk3xbAe4TK1
+username yunior_dev privilege 7 secret 5 $1$DhFk$XJU7meG7HbcjGY7xp3KgE0
+!
+redundancy
+!
+!
+ip ssh time-out 60
+ip ssh version 2
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ no shutdown
+ no ip address
+ ipv6 enable
+!
+interface Ethernet0/0.10
+ no shutdown
+ encapsulation dot1Q 10
+ ip address 172.20.34.1 255.255.255.128
+ ipv6 address 2001:25:20:4::1/64
+ ipv6 enable
+!
+interface Ethernet0/0.20
+ no shutdown
+ encapsulation dot1Q 20
+ ip address 172.20.0.1 255.255.224.0
+ ipv6 address 2001:25:20::1/64
+ ipv6 enable
+!
+interface Ethernet0/0.30
+ no shutdown
+ encapsulation dot1Q 30
+ ip address 172.20.32.1 255.255.255.0
+ ipv6 address 2001:25:20:1::1/64
+ ipv6 enable
+!
+interface Ethernet0/0.40
+ no shutdown
+ encapsulation dot1Q 40
+ ip address 172.20.34.193 255.255.255.224
+ ipv6 address 2001:25:20:6::1/64
+ ipv6 enable
+!
+interface Ethernet0/0.200
+ no shutdown
+ encapsulation dot1Q 200
+ ip address 172.20.34.225 255.255.255.248
+ ipv6 address 2001:25:20:7::1/64
+ ipv6 enable
+!
+interface Ethernet0/0.999
+ no shutdown
+ encapsulation dot1Q 999 native
+!
+interface Ethernet0/1
+ no shutdown
+ ip address 172.20.34.241 255.255.255.252
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:25:20:9::1/64
+ ipv6 enable
+!
+interface Ethernet0/2
+ no shutdown
+ no ip address
+ shutdown
+!
+interface Ethernet0/3
+ no shutdown
+ no ip address
+ shutdown
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 Ethernet0/1
+ip route 172.20.33.0 255.255.255.128 Ethernet0/1
+ip route 172.20.33.128 255.255.255.128 Ethernet0/1
+ip route 172.20.34.128 255.255.255.192 Ethernet0/1
+ip route 172.20.34.232 255.255.255.248 Ethernet0/1
+!
+ipv6 route 2001:25:20:2::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:3::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:5::/64 Ethernet0/1 FE80::2
+ipv6 route 2001:25:20:8::/64 Ethernet0/1 FE80::2
+ipv6 route ::/0 Ethernet0/1 FE80::2
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+banner motd 
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        ROUTER PRINCIPAL - DoPanchTech                *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+
+!
+line con 0
+ password 7 030752180500
+ logging synchronous
+ login
+line aux 0
+line vty 0 4
+ password 7 05080F1C2243
+ logging synchronous
+ login local
+ transport input ssh
+!
+!
+end

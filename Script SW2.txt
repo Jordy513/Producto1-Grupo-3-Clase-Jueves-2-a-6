@@ -1,0 +1,453 @@
+! ============================================
+! SCRIPT DE CONFIGURACIÓN SW2-DoPanch - DoPanchTech
+! ============================================
+
+enable
+configure terminal
+
+! ============================================
+! CONFIGURACION BASICA
+! ============================================
+hostname SW2-DoPanch
+no ip domain-lookup
+service password-encryption
+ip domain-name dopanch.tech
+vlan 999
+name VLAN_Nativa
+exit
+
+! ============================================
+! CONTRASEÑAS Y USUARIOS
+! ============================================
+enable secret cisco
+username onel_peleg privilege 15 secret cisco
+username jordy_sm privilege 15 secret cisco
+username gabriel_dev privilege 7 secret cisco
+username silfredo_dev privilege 7 secret cisco
+username yunior_dev privilege 7 secret cisco
+
+! ============================================
+! CONFIGURACION SSH
+! ============================================
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+
+! ====================================================
+! CONFIGURACION ETHERCHANNEL EN INTERFACES FISICAS
+! ====================================================
+interface range Ethernet0/1-2
+ duplex full
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,200,999
+ channel-group 1 mode active
+ exit
+
+! ============================================
+! CONFIGURACION PORT-CHANNEL LOGICO
+! ============================================
+interface Port-channel1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,200,999
+ switchport nonegotiate
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION VTP
+! ============================================
+vtp mode client
+vtp domain DoPanchTech_R
+vtp password cisco
+
+! ============================================
+! CONFIGURACION INTERFACES DE ACCESO
+! ============================================
+
+! Ethernet1/0 - VLAN Gestión
+interface Ethernet1/0
+ switchport mode access
+ switchport access vlan 30
+ switchport voice vlan 40
+ switchport nonegotiate
+ spanning-tree portfast edge
+ duplex full
+ no shutdown
+ exit
+
+! Ethernet2/0 - VLAN Estudiantes
+interface Ethernet2/0
+ switchport mode access
+ switchport access vlan 20
+ switchport voice vlan 40
+ switchport nonegotiate
+ spanning-tree portfast edge
+ duplex full
+ no shutdown
+ exit
+
+! Interfaces restantes - VLAN 99 (Blackhull)
+interface range Ethernet0/0, Ethernet0/3, Ethernet1/1-3, Ethernet2/1-3, Ethernet3/0-3
+ switchport mode access
+ switchport access vlan 99
+ switchport voice vlan 40
+ switchport nonegotiate
+ duplex full
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION VLAN DE ADMINISTRACION
+! ============================================
+interface Vlan200
+ ip address 172.20.34.227 255.255.255.248
+ ipv6 address 2001:25:20:7::3/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION DE ROUTING
+! ============================================
+ip default-gateway 172.20.34.225
+ip route 0.0.0.0 0.0.0.0 172.20.34.225
+ipv6 route ::/0 2001:25:20:7::1
+
+! ============================================
+! CONFIGURACION DE LINEAS
+! ============================================
+line console 0
+ password cisco
+ logging synchronous
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ logging synchronous
+ login local
+ transport input ssh
+ exit
+
+! ============================================
+! BANNER
+! ============================================
+banner motd #
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        SISTEMA DE RED DoPanchTech                    *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+#
+
+! ============================================
+! GUARDAR CONFIGURACIÓN
+! ============================================
+end
+copy running-config startup-config
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+====================================================
+           SHOW RUNNING-CONFIG DEL EQUIPO
+====================================================
+
+
+!
+! Last configuration change at 21:19:54 UTC Sun Oct 19 2025
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname SW2-DoPanchTech
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$oZTX$pXySKVFwdJDgp2pDkvGpf0
+!
+username onel_peleg privilege 15 secret 5 $1$PbSe$yb1Su384J4nWi7yWfve8H.
+username jordy_sm privilege 15 secret 5 $1$wK.I$eghviCdnCdO3kDO86seTY0
+username gabriel_dev privilege 7 secret 5 $1$uEjb$ZEpKSKvWmj.1201hqk.eh/
+username silfredo_dev privilege 7 secret 5 $1$zFIC$E1LN38V5Ugg0WlQA0C0SB0
+username yunior_dev privilege 7 secret 5 $1$wCqa$YsqVJFeNJJLQk.17FXDXx/
+no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name dopanch.tech
+ip cef
+no ipv6 cef
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ no shutdown
+ switchport trunk allowed vlan 10,20,30,40,200,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface Ethernet0/0
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet0/1
+ no shutdown
+ switchport trunk allowed vlan 10,20,30,40,200,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+ duplex full
+ channel-group 1 mode active
+!
+interface Ethernet0/2
+ no shutdown
+ switchport trunk allowed vlan 10,20,30,40,200,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ switchport nonegotiate
+ duplex full
+ channel-group 1 mode active
+!
+interface Ethernet0/3
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/0
+ no shutdown
+ switchport access vlan 30
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet1/1
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/2
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/3
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/0
+ no shutdown
+ switchport access vlan 20
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet2/1
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/2
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/3
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/0
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/1
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/2
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/3
+ no shutdown
+ switchport access vlan 99
+ switchport mode access
+ switchport nonegotiate
+ switchport voice vlan 40
+ duplex full
+!
+interface Vlan200
+ no shutdown
+ ip address 172.20.34.227 255.255.255.248
+ ipv6 address 2001:25:20:7::3/64
+ ipv6 enable
+!
+ip default-gateway 172.20.34.225
+ip forward-protocol nd
+!
+ip http server
+ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 172.20.34.225
+ip ssh time-out 60
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+!
+ipv6 route ::/0 2001:25:20:7::1
+!
+!
+!
+control-plane
+!
+banner motd 
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        SISTEMA DE RED DoPanchTech                    *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+
+!
+line con 0
+ password 7 1511021F0725
+ logging synchronous
+ login
+line aux 0
+line vty 0 4
+ password 7 0822455D0A16
+ logging synchronous
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+================================================
+           SHOW VTP STATUS DEL EQUIPO
+================================================
+
+SW2-DoPanchTech#show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : DoPanchTech_R
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : aabb.cc80.0300
+Configuration last modified by 0.0.0.0 at 10-19-25 21:18:04
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Client
+Maximum VLANs supported locally   : 1005
+Number of existing VLANs          : 12
+Configuration Revision            : 7
+MD5 digest                        : 0x86 0xF3 0xDC 0x11 0x28 0x6F 0x7C 0x18 
+                                    0x80 0x82 0x2D 0x72 0xA9 0xC9 0x08 0x3F 
+
+================================================
+           SHOW VLAN BRIEF DEL EQUIPO
+================================================
+
+SW2-DoPanchTech#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   Docentes                         active    
+20   Estudiantes                      active    Et2/0
+30   Gestion                          active    Et1/0
+40   Voz                              active    Et0/0, Et0/3, Et1/0, Et1/1
+                                                Et1/2, Et1/3, Et2/0, Et2/1
+                                                Et2/2, Et2/3, Et3/0, Et3/1
+                                                Et3/2, Et3/3
+99   Blackhull                        active    Et0/0, Et0/3, Et1/1, Et1/2
+                                                Et1/3, Et2/1, Et2/2, Et2/3
+                                                Et3/0, Et3/1, Et3/2, Et3/3
+200  Admin_Remota_Routers             active    
+999  VLAN_Nativa                      active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 

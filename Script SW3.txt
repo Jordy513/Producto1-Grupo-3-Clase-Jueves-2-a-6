@@ -1,0 +1,402 @@
+! ====================================================
+! SCRIPT DE CONFIGURACIÓN SW3-DoPanch - DoPanchTech
+! ====================================================
+
+enable
+configure terminal
+
+! ============================================
+! CONFIGURACION BASICA
+! ============================================
+hostname SW3-DoPanch
+no ip domain-lookup
+service password-encryption
+ip domain-name dopanch.tech
+
+! ============================================
+! CONTRASEÑAS Y USUARIOS
+! ============================================
+enable secret cisco
+username onel_peleg privilege 15 secret cisco
+username jordy_sm privilege 15 secret cisco
+username gabriel_dev privilege 7 secret cisco
+username silfredo_dev privilege 7 secret cisco
+username yunior_dev privilege 7 secret cisco
+
+! ============================================
+! CONFIGURACION SSH
+! ============================================
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+
+! ============================================
+! CONFIGURACION VTP
+! ============================================
+vtp mode client
+vtp domain DoPanchTech_SWM
+vtp password cisco
+
+! ============================================
+! CONFIGURACION INTERFACES TRUNK
+! ============================================
+interface Ethernet0/0
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,201,999
+ duplex full
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION INTERFACES DE ACCESO
+! ============================================
+
+interface Ethernet1/0
+ switchport mode access
+ switchport access vlan 50
+ switchport voice vlan 40
+ spanning-tree portfast edge
+ duplex full
+ no shutdown
+ exit
+
+interface Ethernet2/0
+ switchport mode access
+ switchport access vlan 60
+ switchport voice vlan 40
+ spanning-tree portfast edge
+ duplex full
+ no shutdown
+ exit
+
+interface range Ethernet0/1-3, Ethernet1/1-3, Ethernet2/1-3, Ethernet3/0-3
+ switchport mode access
+ switchport access vlan 98
+ switchport voice vlan 40
+ duplex full
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION VLAN DE ADMINISTRACION
+! ============================================
+interface Vlan201
+ ip address 172.20.34.235 255.255.255.248
+ ipv6 address 2001:25:20:8::3/64
+ ipv6 enable
+ no shutdown
+ exit
+
+! ============================================
+! CONFIGURACION DE ROUTING
+! ============================================
+ip default-gateway 172.20.34.233
+ip route 0.0.0.0 0.0.0.0 172.20.34.233
+ipv6 route ::/0 2001:25:20:8::1
+
+! ============================================
+! CONFIGURACION DE LINEAS
+! ============================================
+line console 0
+ password cisco
+ logging synchronous
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ logging synchronous
+ login local
+ transport input ssh
+ exit
+
+! ============================================
+! BANNER
+! ============================================
+banner motd #
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        SISTEMA DE RED DoPanchTech                    *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+#
+
+! ============================================
+! GUARDAR CONFIGURACIÓN
+! ============================================
+end
+copy running-config startup-config
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+====================================================
+           SHOW RUNNING-CONFIG DEL EQUIPO
+====================================================
+
+
+!
+! Last configuration change at 21:27:46 UTC Sun Oct 19 2025
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname SW3-DoPanch
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$.ot/$OmX28HiXGVCrRiZT0GyTS1
+!
+username onel_peleg privilege 15 secret 5 $1$Jz1q$RsTS1giDQWvGTFCBzYh5Y0
+username jordy_sm privilege 15 secret 5 $1$p5ge$AbULYV0wpGgK32uyLJflX1
+username gabriel_dev privilege 7 secret 5 $1$8ELS$1YtgjAbFgFO7bcAC7mzqf.
+username silfredo_dev privilege 7 secret 5 $1$hg5C$0d1rKGYXOgCRzmrCyNA180
+username yunior_dev privilege 7 secret 5 $1$ndGv$Gc3OR/v09BWMln3OOfIEF/
+no aaa new-model
+!
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name dopanch.tech
+ip cef
+no ipv6 cef
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ no shutdown
+ switchport trunk allowed vlan 50,60,70,201,999
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport mode trunk
+ duplex full
+!
+interface Ethernet0/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet0/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet0/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/0
+ no shutdown
+ switchport access vlan 50
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet1/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet1/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/0
+ no shutdown
+ switchport access vlan 60
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet2/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet2/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/0
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/1
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/2
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Ethernet3/3
+ no shutdown
+ switchport access vlan 98
+ switchport mode access
+ switchport voice vlan 40
+ duplex full
+!
+interface Vlan201
+ no shutdown
+ ip address 172.20.34.235 255.255.255.248
+ ipv6 address 2001:25:20:8::3/64
+ ipv6 enable
+!
+ip default-gateway 172.20.34.233
+ip forward-protocol nd
+!
+ip http server
+ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 172.20.34.233
+ip ssh time-out 60
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+!
+ipv6 route ::/0 2001:25:20:8::1
+!
+!
+!
+control-plane
+!
+banner motd 
+*********************************************************
+*        ACCESO NO AUTORIZADO PROHIBIDO                *
+*        SISTEMA DE RED DoPanchTech                    *
+*        Acceso restringido solo a personal autorizado *
+*********************************************************
+
+!
+line con 0
+ password 7 13061E010803
+ logging synchronous
+ login
+line aux 0
+line vty 0 4
+ password 7 14141B180F0B
+ logging synchronous
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+================================================
+           SHOW VTP STATUS DEL EQUIPO
+================================================
+
+SW3-DoPanch#show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : DoPanchTech_SWM
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : aabb.cc80.0400
+Configuration last modified by 0.0.0.0 at 10-19-25 21:21:35
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Client
+Maximum VLANs supported locally   : 1005
+Number of existing VLANs          : 11
+Configuration Revision            : 6
+MD5 digest                        : 0x3E 0x2A 0x7D 0xFB 0x58 0xAB 0x70 0xF0 
+                                    0x62 0xB0 0x5E 0xF8 0xA8 0x55 0x41 0x83
+
+================================================
+           SHOW VLAN BRIEF DEL EQUIPO
+================================================
+
+SW3-DoPanch#show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+50   Finanzas                         active    Et1/0
+60   Academicos                       active    Et2/0
+70   Datacenter                       active    
+98   Blackhull                        active    Et0/1, Et0/2, Et0/3, Et1/1
+                                                Et1/2, Et1/3, Et2/1, Et2/2
+                                                Et2/3, Et3/0, Et3/1, Et3/2
+                                                Et3/3
+201  Admin_Remota_Switches            active    
+999  VLAN_Nativa                      active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
